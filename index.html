@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind CSS hands-on guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one calm reading column, each concept is a lab (preview on top, class chips, then code + CSS). */
+:root{
+  --bg:#f3f6f7; --surface:#ffffff; --ink:#0f1f2b; --muted:#566876; --line:#d5dde2;
+  --accent:#0b7285; --accent-ink:#ffffff; --code-bg:#0e1b25; --code-ink:#d6e4ee; --code-dim:#7f98a8;
+  --good:#12805c; --bad:#b4303a;
+  --font-d:'Bricolage Grotesque',system-ui,sans-serif;
+  --font-b:'IBM Plex Sans',system-ui,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b141b; --surface:#122029; --ink:#e6eef3; --muted:#93a6b3; --line:#243845;
+    --accent:#4cc4d4; --accent-ink:#04222a; --code-bg:#070d12; --good:#4fd1a1; --bad:#f08a92;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b141b; --surface:#122029; --ink:#e6eef3; --muted:#93a6b3; --line:#243845;
+  --accent:#4cc4d4; --accent-ink:#04222a; --code-bg:#070d12; --good:#4fd1a1; --bad:#f08a92;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font-b);margin:0}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+
+/* top nav */
+.nav{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-in{position:relative;display:flex;gap:2px;overflow-x:auto;padding:8px 20px;max-width:920px;margin:0 auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:500 13px var(--font-b);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.nav a.on{color:var(--accent-ink);background:var(--accent)}
+.nav a:focus-visible,.chip:focus-visible,.mini:focus-visible,.copy:focus-visible,.tb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* hero */
+.hero{padding:44px 0 8px}
+.eyebrow{font:500 12px var(--font-m);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.h1{font:700 clamp(34px,6vw,56px)/1.05 var(--font-d);letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lede{font-size:18px;color:var(--muted);max-width:60ch;margin:0 0 20px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:22px 0 4px}
+.how div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.how b{display:block;font:600 12px var(--font-m);color:var(--accent);margin-bottom:2px}
+
+/* sections */
+.sec{padding:36px 0 8px}
+.sh{font:700 clamp(24px,4vw,32px)/1.15 var(--font-d);letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;display:flex;gap:12px;align-items:baseline}
+.num{font:500 13px var(--font-m);color:var(--accent);flex:none}
+.tx{max-width:68ch;margin:0 0 12px}
+.k{font:500 .87em var(--font-m);background:color-mix(in srgb,var(--accent) 11%,transparent);padding:1px 5px;border-radius:5px;white-space:nowrap}
+.note{border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;margin:14px 0;max-width:72ch}
+.note b{font-weight:600}
+
+/* lab */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:18px 0}
+.stage{background-color:#f1f5f9;background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:14px 14px;padding:24px;min-height:150px;display:flex;align-items:center;justify-content:center;overflow-x:auto;overflow-y:hidden;color:#0f172a}
+.lab-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);font:600 12px var(--font-m);color:var(--muted)}
+.sp{flex:1}
+.mini{font:500 12px var(--font-b);padding:4px 10px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.mini:hover{border-color:var(--accent);color:var(--accent)}
+.grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 18px;padding:4px 16px 16px}
+.grp-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.grp-h b{font:600 13px var(--font-b)}
+.grp-h span{font:400 12px var(--font-m);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12.5px var(--font-m);padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.out{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.codebox,.cssbox{background:var(--code-bg);color:var(--code-ink);padding:14px 16px;font:12.5px/1.7 var(--font-m);white-space:pre-wrap;word-break:break-word;min-width:0}
+.cssbox{border-left:1px solid #1d3140}
+.out h4{font:600 11px var(--font-m);letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);margin:0 0 6px}
+.codebox mark{background:#ffe49b;color:#3d2d00;border-radius:3px;padding:0 3px}
+.dim{color:var(--code-dim)}
+.cl{margin-bottom:6px}
+.cl-t{display:block;font-size:11px;color:var(--code-dim)}
+.cssbox li{list-style:none;display:flex;flex-direction:column;margin-bottom:6px}
+.cssbox ul{margin:0;padding:0}
+.cssbox li b{font-weight:500;color:#ffe49b}
+.cssbox li span{color:var(--code-ink)}
+@media (max-width:720px){.out{grid-template-columns:1fr}.cssbox{border-left:0;border-top:1px solid #1d3140}}
+
+/* code blocks */
+.pre{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;margin:10px 0;overflow-x:auto}
+.pre pre{margin:0;font:13px/1.65 var(--font-m);white-space:pre}
+.pre code{font:inherit}
+.copy{position:absolute;top:8px;right:8px;font:500 11px var(--font-b);padding:3px 9px;border-radius:6px;border:1px solid #2a4254;background:#122838;color:#cfe3ef;cursor:pointer}
+.copy:hover{border-color:#4cc4d4}
+.cap{font:500 12px var(--font-m);color:var(--muted);margin:14px 0 0}
+
+/* tabs */
+.tbs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.tb{font:500 13.5px var(--font-b);padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tb[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tp[hidden]{display:none}
+
+/* tables */
+.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:12px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th{font:600 12px var(--font-m);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{white-space:nowrap;font-weight:600}
+
+/* state tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:16px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tile-d{background-color:#f1f5f9;background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:14px 14px;padding:18px;min-height:110px;display:flex;align-items:center;justify-content:center;color:#0f172a}
+.tile-c{padding:10px 14px;font:12px/1.55 var(--font-m);color:var(--muted);border-top:1px solid var(--line)}
+.tile-c b{display:block;font:600 13px var(--font-b);color:var(--ink);margin-bottom:2px}
+
+/* mistakes */
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+.mc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mc h3{font:600 16px var(--font-d);margin:0 0 6px}
+.mc p{margin:0 0 10px;font-size:14.5px;color:var(--muted)}
+.mc code{display:block;font:12.5px/1.5 var(--font-m);padding:7px 10px;border-radius:7px;margin-bottom:6px;overflow-x:auto;white-space:pre}
+.mc .bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface));color:var(--ink);border-left:3px solid var(--bad)}
+.mc .good{background:color-mix(in srgb,var(--good) 12%,var(--surface));color:var(--ink);border-left:3px solid var(--good)}
+
+.foot{padding:36px 0 60px;color:var(--muted);font-size:14px}
+.foot a{color:var(--accent)}
+.foot ul{margin:8px 0 0;padding-left:18px}
+textarea.pg{width:100%;box-sizing:border-box;min-height:84px;font:13px/1.6 var(--font-m);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);resize:vertical}
+textarea.pg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rng{display:flex;align-items:center;gap:10px;font:500 12.5px var(--font-m);flex-wrap:wrap}
+.rng label{min-width:68px;color:var(--muted)}
+.rng input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.rd{min-width:64px;text-align:right}
+/* editable class boxes: a transparent textarea sits on top of a colored mirror */
+.edw{margin-bottom:10px}
+.ed-box{position:relative;margin-top:3px}
+.ed-bd,.ed-ta{box-sizing:border-box;width:100%;margin:0;padding:8px 10px;font:12.5px/1.7 var(--font-m);letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;border:1px solid #29404f;border-radius:8px;text-align:left}
+.ed-bd{color:var(--code-ink);background:#0a141c;min-height:2.4em}
+.ed-bd mark{padding:0;margin:0;border-radius:2px}
+.ed-bd mark.bad{background:transparent;color:#ffb4b4;text-decoration:underline wavy #ff7b7b;text-underline-offset:3px}
+.ed-ta{position:absolute;inset:0;height:100%;background:transparent;color:transparent;caret-color:#fff;resize:none;overflow:hidden;outline:none}
+.ed-ta:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ed-ta::selection{background:rgba(76,196,212,.4)}
+.cssbox .warn{color:#ffb4b4}
+.tile-c .edw{margin:8px 0 0}
+.tile-c .cl-t{color:var(--muted);font:500 11px var(--font-m)}
+.tile-c span.d{display:block}
+</style>
+
+<!-- Tailwind v4 Play CDN: runs Tailwind in the browser, no build step. For learning only. -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  /* make hover work on touch screens too (v4 limits it to devices with a real hover) */
+  @custom-variant hover (&:hover);
+  /* dark: applies inside any element that has the .dark class (used by the dark mode demo) */
+  @custom-variant dark (&:where(.dark, .dark *));
+  /* our own design tokens: each one becomes real utility classes */
+  @theme {
+    --color-brand-100: oklch(0.95 0.04 195);
+    --color-brand-500: oklch(0.62 0.12 195);
+    --color-brand-900: oklch(0.32 0.07 195);
+    --font-display: "Bricolage Grotesque", sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <nav class="nav-in" aria-label="Sections" id="nav">
+    <a href="#idea">Big idea</a><a href="#setup">Setup</a><a href="#spacing">Spacing</a><a href="#type">Text</a><a href="#color">Color</a><a href="#border">Borders</a><a href="#flex">Flexbox</a><a href="#grid">Grid</a><a href="#responsive">Responsive</a><a href="#states">States</a><a href="#motion">Motion</a><a href="#theme">Your theme</a><a href="#play">Playground</a><a href="#mistakes">Pitfalls</a><a href="#cheat">Cheat sheet</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+  <p class="eyebrow">Tailwind CSS v4</p>
+  <h1 class="h1">Tailwind CSS, hands on</h1>
+  <p class="lede">A guide you play with. Every section has a live preview: click a class to switch it on or off, watch the element change, and read the CSS it produced.</p>
+  <div class="how">
+    <div><b>1 / CLICK OR TYPE</b>Pick a class chip under the preview, or type straight into the code box.</div>
+    <div><b>2 / WATCH</b>The element above updates instantly. Hover it too, some classes react.</div>
+    <div><b>3 / READ</b>Yellow classes are ones you added. The CSS panel shows what each one does. A red wavy underline means Tailwind doesn't know that class.</div>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="sec" id="idea">
+  <h2 class="sh"><span class="num">01</span>The big idea: tiny classes you combine</h2>
+  <p class="tx">In normal CSS you invent a name like <code class="k">.btn-primary</code> and write its rules in another file. Tailwind gives you ready-made classes that each do exactly one thing, and you stack them on the element. <code class="k">bg-sky-500</code> only sets a background. <code class="k">px-4</code> only sets left and right padding. The button below starts fully styled. Press <b>Clear all</b>, then add chips back one at a time, or type your own classes into the code box (try <code class="k">bg-teal-400</code> or <code class="k">rounded-3xl</code>).</p>
+  <div class="lab" data-lab="first"></div>
+  <p class="tx">This is not the same as inline styles. A <code class="k">style</code> attribute can't do <code class="k">hover:</code>, <code class="k">focus:</code> or screen-size rules, and every value is a one-off number. Tailwind classes pull from a shared scale of sizes and colors, so everything on your site stays consistent.</p>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="setup">
+  <h2 class="sh"><span class="num">02</span>Setup: three ways to start</h2>
+  <p class="tx">Version 4 needs very little setup: one line of CSS, no config file, and it finds your files on its own. Pick the route that matches what you're building.</p>
+  <div class="tbs" role="tablist" aria-label="Setup method">
+    <button class="tb" role="tab" id="tb-vite" aria-controls="tp-vite" aria-selected="true">Vite project (recommended)</button>
+    <button class="tb" role="tab" id="tb-cli" aria-controls="tp-cli" aria-selected="false">CLI</button>
+    <button class="tb" role="tab" id="tb-cdn" aria-controls="tp-cdn" aria-selected="false">Play CDN (just trying it)</button>
+  </div>
+  <div class="tp" role="tabpanel" id="tp-vite" aria-labelledby="tb-vite">
+    <p class="cap">1. Create a project and install</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>npm create vite@latest my-project
+cd my-project
+npm install tailwindcss @tailwindcss/vite</code></pre></div>
+    <p class="cap">2. Add the plugin in vite.config.js</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+})</code></pre></div>
+    <p class="cap">3. Import Tailwind at the top of your main CSS file</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>@import "tailwindcss";</code></pre></div>
+    <p class="cap">4. Run it</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>npm run dev</code></pre></div>
+  </div>
+  <div class="tp" role="tabpanel" id="tp-cli" aria-labelledby="tb-cli" hidden>
+    <p class="cap">1. Install</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>npm install tailwindcss @tailwindcss/cli</code></pre></div>
+    <p class="cap">2. Create src/input.css</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>@import "tailwindcss";</code></pre></div>
+    <p class="cap">3. Build and keep watching for changes</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>npx @tailwindcss/cli -i ./src/input.css -o ./src/output.css --watch</code></pre></div>
+    <p class="cap">4. Link the result in your HTML</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>&lt;link href="./src/output.css" rel="stylesheet"&gt;</code></pre></div>
+  </div>
+  <div class="tp" role="tabpanel" id="tp-cdn" aria-labelledby="tb-cdn" hidden>
+    <p class="cap">One script tag in your &lt;head&gt;. No install, no build.</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"&gt;&lt;/script&gt;</code></pre></div>
+    <p class="cap">Custom CSS goes in a style tag with this special type</p>
+    <div class="pre"><button class="copy">Copy</button><pre><code>&lt;style type="text/tailwindcss"&gt;
+  @theme {
+    --color-clifford: #da373d;
+  }
+&lt;/style&gt;</code></pre></div>
+    <div class="note"><b>Development only.</b> The Play CDN is meant for learning and quick tests, not for a real site. This very page runs on it, which is why every demo here updates live.</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="spacing">
+  <h2 class="sh"><span class="num">03</span>Spacing: one scale for everything</h2>
+  <p class="tx">Spacing numbers all mean the same thing: <b>number × 4px</b> (0.25rem). So <code class="k">p-4</code> is 16px, <code class="k">p-8</code> is 32px. The same numbers work for padding (<code class="k">p</code>), margin (<code class="k">m</code>), <code class="k">gap</code>, <code class="k">w</code> and <code class="k">h</code>. Add a direction letter: <code class="k">t</code> top, <code class="k">r</code> right, <code class="k">b</code> bottom, <code class="k">l</code> left, <code class="k">x</code> left+right, <code class="k">y</code> top+bottom.</p>
+  <div class="twrap" style="padding:14px 16px">
+    <div class="flex flex-col gap-2 font-mono text-xs" style="color:var(--ink)">
+      <div class="flex items-center gap-3"><span class="w-24 shrink-0">1 = 4px</span><div class="h-3 w-1 bg-sky-500 rounded-sm"></div></div>
+      <div class="flex items-center gap-3"><span class="w-24 shrink-0">2 = 8px</span><div class="h-3 w-2 bg-sky-500 rounded-sm"></div></div>
+      <div class="flex items-center gap-3"><span class="w-24 shrink-0">4 = 16px</span><div class="h-3 w-4 bg-sky-500 rounded-sm"></div></div>
+      <div class="flex items-center gap-3"><span class="w-24 shrink-0">8 = 32px</span><div class="h-3 w-8 bg-sky-500 rounded-sm"></div></div>
+      <div class="flex items-center gap-3"><span class="w-24 shrink-0">16 = 64px</span><div class="h-3 w-16 bg-sky-500 rounded-sm"></div></div>
+      <div class="flex items-center gap-3"><span class="w-24 shrink-0">32 = 128px</span><div class="h-3 w-32 bg-sky-500 rounded-sm"></div></div>
+    </div>
+  </div>
+  <p class="tx">In the preview, the dashed amber box is the container. Padding grows <i>inside</i> it, margin pushes the first blue box <i>away</i> from its neighbors, and gap sets the space <i>between</i> items.</p>
+  <div class="lab" data-lab="spacing"></div>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="type">
+  <h2 class="sh"><span class="num">04</span>Text: size, weight, spacing, style</h2>
+  <p class="tx">Text classes follow a pattern: <code class="k">text-*</code> for size (and also color and alignment), <code class="k">font-*</code> for weight and family, <code class="k">leading-*</code> for line height, <code class="k">tracking-*</code> for letter spacing. Turn on <code class="k">truncate</code> to see long text cut with an ellipsis.</p>
+  <div class="lab" data-lab="type"></div>
+  <div class="note"><b>Heads up:</b> a size like <code class="k">text-3xl</code> also sets a line height. If you add <code class="k">leading-*</code> after it, your line height wins.</div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="color">
+  <h2 class="sh"><span class="num">05</span>Color: name, shade, opacity</h2>
+  <p class="tx">Colors are written <code class="k">name-shade</code>, like <code class="k">sky-500</code>. Shades run from 50 (almost white) to 950 (almost black). The <i>prefix</i> picks what gets colored: <code class="k">bg-</code>, <code class="k">text-</code>, <code class="k">border-</code>, <code class="k">ring-</code>. Add <code class="k">/50</code> for 50% opacity.</p>
+  <div class="lab" id="colorLab">
+    <div class="stage" style="flex-direction:column;align-items:stretch;gap:14px">
+      <div id="cSwatch"></div>
+      <div id="cRamp" class="flex gap-1"></div>
+      <div id="cUse" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </div>
+    <div class="grps" style="padding-top:14px">
+      <div class="grp"><div class="grp-h"><b>Color name</b></div><div class="chips" id="cHue"></div></div>
+      <div class="grp"><div class="grp-h"><b>Shade</b><span>50 light → 950 dark</span></div><div class="chips" id="cShade"></div></div>
+      <div class="grp"><div class="grp-h"><b>Opacity</b><span>/number</span></div><div class="chips" id="cOp"></div></div>
+    </div>
+    <div class="out"><div class="codebox"><h4>Swatch classes (edit freely)</h4><div id="cEd"></div><div class="cl-t" style="margin-top:8px">The same color works with text-, border- and ring- too (see the four boxes above).</div></div><div class="cssbox" id="cCss"></div></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="border">
+  <h2 class="sh"><span class="num">06</span>Borders, corners and shadows</h2>
+  <p class="tx"><code class="k">border</code> sets width, <code class="k">border-{color}</code> sets color, <code class="k">rounded-*</code> rounds corners, <code class="k">shadow-*</code> adds depth, and <code class="k">ring-*</code> draws an outline-like glow that doesn't change layout size.</p>
+  <div class="lab" data-lab="border"></div>
+  <div class="note"><b>v4 change:</b> a bare <code class="k">border</code> now uses the current text color, not light gray. Clear the color chips above to see it.</div>
+</section>
+
+<!-- 7 -->
+<section class="sec" id="flex">
+  <h2 class="sh"><span class="num">07</span>Flexbox: line things up in one direction</h2>
+  <p class="tx">Add <code class="k">flex</code> to a parent and its children line up in a row. Two axes matter: <code class="k">justify-*</code> works along the main direction, <code class="k">items-*</code> works across it. When you switch to <code class="k">flex-col</code> the main direction turns vertical, so the two swap places on screen.</p>
+  <div class="lab" data-lab="flex"></div>
+</section>
+
+<!-- 8 -->
+<section class="sec" id="grid">
+  <h2 class="sh"><span class="num">08</span>Grid: rows and columns</h2>
+  <p class="tx">Use flex for one direction, grid when you want both. <code class="k">grid-cols-3</code> makes three equal columns, and children can stretch across several with <code class="k">col-span-2</code>.</p>
+  <div class="lab" data-lab="grid"></div>
+</section>
+
+<!-- 9 -->
+<section class="sec" id="responsive">
+  <h2 class="sh"><span class="num">09</span>Responsive: mobile first</h2>
+  <p class="tx">A class with no prefix applies at every screen size. A prefix like <code class="k">md:</code> means "from this width <i>and wider</i>". So you style the phone first, then add changes as the screen grows. Defaults:</p>
+  <div class="twrap"><table class="tbl"><thead><tr><th>Prefix</th><th>Starts at</th><th>Pixels</th></tr></thead><tbody>
+    <tr><td><code class="k">sm:</code></td><td>40rem</td><td>640px</td></tr>
+    <tr><td><code class="k">md:</code></td><td>48rem</td><td>768px</td></tr>
+    <tr><td><code class="k">lg:</code></td><td>64rem</td><td>1024px</td></tr>
+    <tr><td><code class="k">xl:</code></td><td>80rem</td><td>1280px</td></tr>
+    <tr><td><code class="k">2xl:</code></td><td>96rem</td><td>1536px</td></tr>
+  </tbody></table></div>
+  <p class="cap">Demo 1: your actual screen. Resize the window or rotate your phone. Chips light up as each breakpoint is reached.</p>
+  <div class="lab">
+    <div class="stage" style="flex-direction:column;align-items:stretch;gap:14px">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-3 py-2 rounded text-xs font-mono font-semibold bg-sky-500 text-white">base</span>
+        <span class="px-3 py-2 rounded text-xs font-mono font-semibold bg-slate-200 text-slate-500 sm:bg-sky-500 sm:text-white">sm:</span>
+        <span class="px-3 py-2 rounded text-xs font-mono font-semibold bg-slate-200 text-slate-500 md:bg-sky-500 md:text-white">md:</span>
+        <span class="px-3 py-2 rounded text-xs font-mono font-semibold bg-slate-200 text-slate-500 lg:bg-sky-500 lg:text-white">lg:</span>
+        <span class="px-3 py-2 rounded text-xs font-mono font-semibold bg-slate-200 text-slate-500 xl:bg-sky-500 xl:text-white">xl:</span>
+        <span class="font-mono text-xs text-slate-600 ml-1">screen width: <b id="vw">…</b></span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="rounded bg-emerald-500 text-white font-bold text-center py-4">1</div>
+        <div class="rounded bg-emerald-500 text-white font-bold text-center py-4">2</div>
+        <div class="rounded bg-emerald-500 text-white font-bold text-center py-4">3</div>
+        <div class="rounded bg-emerald-500 text-white font-bold text-center py-4">4</div>
+      </div>
+    </div>
+    <div class="out" style="grid-template-columns:1fr"><div class="codebox">&lt;div class="<mark>grid-cols-1 sm:grid-cols-2 lg:grid-cols-4</mark>"&gt;
+<span class="dim">1 column on phones, 2 from sm (640px), 4 from lg (1024px)</span></div></div>
+  </div>
+  <p class="cap">Demo 2: container queries. Same idea, but based on the width of a parent box instead of the screen.</p>
+  <div class="lab">
+    <div class="stage" style="align-items:flex-start">
+      <div id="cqFrame" class="@container" style="width:420px;max-width:100%">
+        <div class="flex flex-col gap-3 @md:flex-row @md:items-center bg-white rounded-xl p-4 shadow-md border border-slate-200">
+          <div class="size-16 shrink-0 rounded-lg bg-sky-500"></div>
+          <div>
+            <p class="font-semibold text-slate-900">Container card</p>
+            <p class="text-sm text-slate-600">Stacks when its box is narrow, sits side by side from 28rem (448px).</p>
+          </div>
+        </div>
+        <div class="mt-3 grid grid-cols-1 @sm:grid-cols-2 @lg:grid-cols-3 gap-2">
+          <div class="rounded bg-violet-500 text-white text-sm font-semibold text-center py-3">A</div>
+          <div class="rounded bg-violet-500 text-white text-sm font-semibold text-center py-3">B</div>
+          <div class="rounded bg-violet-500 text-white text-sm font-semibold text-center py-3">C</div>
+        </div>
+      </div>
+    </div>
+    <div class="lab-bar">
+      <div class="rng" style="flex:1"><label for="cqW">Box width</label><input type="range" id="cqW" min="240" max="720" value="420" step="4"><span class="rd" id="cqR">420px</span></div>
+    </div>
+    <div class="out" style="grid-template-columns:1fr"><div class="codebox" id="cqCode"></div></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="sec" id="states">
+  <h2 class="sh"><span class="num">10</span>States: hover, focus and friends</h2>
+  <p class="tx">Put a prefix in front of any class and it only applies in that situation. You can stack them: <code class="k">md:hover:bg-sky-600</code>. Try every tile below.</p>
+  <div class="tiles">
+    <div class="tile"><div class="tile-d">
+      <div data-ed="box" class="px-5 py-3 rounded-lg bg-white border border-slate-300 text-sm font-medium transition hover:bg-sky-500 hover:text-white hover:border-sky-500">Hover or tap me</div></div>
+      <div class="tile-c"><b>hover:</b>Changes while the pointer is over it.<div class="ed-list"></div></div></div>
+    <div class="tile"><div class="tile-d">
+      <input data-ed="input" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-hidden focus:border-sky-500 focus:ring-3 focus:ring-sky-200" placeholder="Click into me" aria-label="Focus demo"></div>
+      <div class="tile-c"><b>focus:</b>Applies while you're typing in the field.<div class="ed-list"></div></div></div>
+    <div class="tile"><div class="tile-d">
+      <button type="button" data-ed="button" class="px-5 py-3 rounded-lg bg-emerald-600 text-white text-sm font-semibold shadow transition active:scale-90">Press and hold</button></div>
+      <div class="tile-c"><b>active:</b>Applies only while it's pressed down.<div class="ed-list"></div></div></div>
+    <div class="tile"><div class="tile-d" style="flex-direction:column;gap:12px">
+      <button type="button" id="disBtn" data-ed="button" class="px-5 py-3 rounded-lg bg-rose-500 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Submit</button>
+      <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" id="disChk"> Disable the button</label></div>
+      <div class="tile-c"><b>disabled:</b>Applies when the button is disabled.<div class="ed-list"></div></div></div>
+    <div class="tile"><div class="tile-d">
+      <a href="#states" data-ed="parent (needs group)" class="group flex items-center gap-3 rounded-lg bg-white border border-slate-300 px-4 py-3 text-sm font-medium text-slate-800 transition hover:border-sky-500">
+        <span data-ed="label" class="transition group-hover:text-sky-600">Read more</span>
+        <span data-ed="arrow" class="transition group-hover:translate-x-2 group-hover:text-sky-600">→</span></a></div>
+      <div class="tile-c"><b>group-hover:</b>Hover the parent, change a child.<div class="ed-list"></div></div></div>
+    <div class="tile"><div class="tile-d">
+      <label class="inline-flex items-center gap-3 cursor-pointer text-sm text-slate-700">
+        <input type="checkbox" data-ed="checkbox (needs peer)" class="peer sr-only">
+        <span data-ed="switch" class="relative h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-emerald-500 peer-focus-visible:ring-3 peer-focus-visible:ring-emerald-200 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"></span>
+        Notifications</label></div>
+      <div class="tile-c"><b>peer-checked:</b>Style a sibling based on the checkbox before it.<div class="ed-list"></div></div></div>
+    <div class="tile"><div class="tile-d">
+      <ul class="w-full text-sm text-slate-800 border border-slate-300 rounded-lg overflow-hidden">
+        <li data-ed="every list item" class="px-3 py-2 odd:bg-white even:bg-slate-100 first:font-bold last:italic">First item</li>
+        <li data-ed="every list item" class="px-3 py-2 odd:bg-white even:bg-slate-100 first:font-bold last:italic">Second item</li>
+        <li data-ed="every list item" class="px-3 py-2 odd:bg-white even:bg-slate-100 first:font-bold last:italic">Third item</li>
+        <li data-ed="every list item" class="px-3 py-2 odd:bg-white even:bg-slate-100 first:font-bold last:italic">Last item</li>
+      </ul></div>
+      <div class="tile-c"><b>odd: even: first: last:</b>Style by position. All four items share these classes.<div class="ed-list"></div></div></div>
+    <div class="tile"><div class="tile-d" style="flex-direction:column;gap:12px;align-items:stretch">
+      <div id="darkDemo" data-ed="box" class="rounded-lg border border-slate-300 bg-white p-4 text-sm text-slate-900 transition dark:border-slate-600 dark:bg-slate-900 dark:text-white">Same element, two looks.</div>
+      <button type="button" id="darkBtn" class="self-start rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Toggle dark</button></div>
+      <div class="tile-c"><b>dark:</b>The dark: classes apply once the box is switched to dark.<div class="ed-list"></div></div></div>
+  </div>
+  <div class="note"><b>Touch screens:</b> Tailwind v4 normally only applies <code class="k">hover:</code> on devices that can truly hover. This page turns it back on for taps so the demos work on phones. Add <code class="k">@custom-variant hover (&amp;:hover);</code> to your own CSS to do the same.</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" id="motion">
+  <h2 class="sh"><span class="num">11</span>Motion: transitions, transforms, animation</h2>
+  <p class="tx">Without <code class="k">transition</code>, a hover change snaps instantly. Add it, pick a duration and easing, then choose what happens on hover. The Animation chips run on their own. Hover or tap the square.</p>
+  <div class="lab" data-lab="motion"></div>
+  <div class="note"><b>Accessibility:</b> people who ask their device for reduced motion get no animation on this page. In your own projects, use the <code class="k">motion-safe:</code> and <code class="k">motion-reduce:</code> prefixes to respect that setting.</div>
+</section>
+
+<!-- 12 -->
+<section class="sec" id="theme">
+  <h2 class="sh"><span class="num">12</span>Make it yours: theme and one-off values</h2>
+  <p class="tx">In v4 you customize in your CSS file with <code class="k">@theme</code>. Anything you define there becomes real classes. This page defines a <code class="k">brand</code> color; the swatches below are using classes that did not exist until we wrote it.</p>
+  <div class="pre"><button class="copy">Copy</button><pre><code>@import "tailwindcss";
+
+@theme {
+  --color-brand-500: oklch(0.62 0.12 195);
+  --font-display: "Bricolage Grotesque", sans-serif;
+}</code></pre></div>
+  <div class="lab">
+    <div class="stage" style="gap:12px;flex-wrap:wrap">
+      <div class="px-5 py-4 rounded-lg bg-brand-100 text-brand-900 text-sm font-semibold">bg-brand-100</div>
+      <div class="px-5 py-4 rounded-lg bg-brand-500 text-white text-sm font-semibold">bg-brand-500</div>
+      <div class="px-5 py-4 rounded-lg bg-brand-900 text-white text-sm font-semibold">bg-brand-900</div>
+      <div class="px-5 py-3 font-display text-2xl font-bold text-brand-500">font-display</div>
+    </div>
+  </div>
+  <p class="tx">For a value you need only once, use square brackets instead of editing the theme. Drag and pick below and read the class that comes out.</p>
+  <div class="lab">
+    <div class="stage" style="min-height:130px"><div id="arbBox"></div></div>
+    <div class="grps" style="padding-top:14px">
+      <div class="rng"><label for="aW">Width</label><input type="range" id="aW" min="80" max="360" value="220"><span class="rd" id="aWr"></span></div>
+      <div class="rng"><label for="aR">Radius</label><input type="range" id="aR" min="0" max="60" value="16"><span class="rd" id="aRr"></span></div>
+      <div class="rng"><label for="aC">Color</label><input type="color" id="aC" value="#0b7285"><span class="rd" id="aCr"></span></div>
+    </div>
+    <div class="out" style="grid-template-columns:1fr"><div class="codebox" id="arbCode"></div></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="sec" id="play">
+  <h2 class="sh"><span class="num">13</span>Playground: write your own</h2>
+  <p class="tx">Type any Tailwind classes into the box. Or click a challenge, then tweak it. Your classes in the editor apply to the box immediately.</p>
+  <div class="lab">
+    <div class="stage" style="min-height:190px"><div id="pgBox">Edit my classes</div></div>
+    <div style="padding:14px 16px;border-top:1px solid var(--line)">
+      <label for="pgText" class="cap" style="display:block;margin:0 0 6px">class="…"</label>
+      <textarea class="pg" id="pgText" spellcheck="false"></textarea>
+      <div class="chips" style="margin-top:10px" id="pgQuick"></div>
+      <div class="chips" style="margin-top:10px" id="pgChallenges"></div>
+      <div class="cssbox" id="pgCss" style="margin-top:12px;border-radius:10px;border-left:0;max-height:280px;overflow:auto"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="pgReset" type="button">Reset</button><button class="mini" id="pgCopy" type="button">Copy classes</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="sec" id="mistakes">
+  <h2 class="sh"><span class="num">14</span>Pitfalls that trip everyone</h2>
+  <div class="mcards">
+    <div class="mc"><h3>Building class names from pieces</h3><p>Tailwind scans your files for complete class names. A name assembled in code never appears, so a real build won't generate it. (This page's Play CDN reads the live page, which hides the problem.)</p>
+      <code class="bad">`bg-${color}-500`</code><code class="good">color === 'red' ? 'bg-red-500' : 'bg-sky-500'</code></div>
+    <div class="mc"><h3>Thinking <code style="display:inline;padding:0;background:none;border:0;margin:0">sm:</code> means "small screens"</h3><p>Prefixes are minimums. <code style="display:inline;padding:0;background:none;border:0;margin:0">sm:</code> means 640px and up. Style the phone with no prefix.</p>
+      <code class="bad">sm:text-center</code><code class="good">text-center sm:text-left</code></div>
+    <div class="mc"><h3>Conflicting classes</h3><p>When two classes fight, the one defined later in Tailwind's stylesheet wins, not the one written later in your <code style="display:inline;padding:0;background:none;border:0;margin:0">class</code> attribute. Don't set the same property twice.</p>
+      <code class="bad">class="grid flex"</code><code class="good">class="grid md:flex"</code></div>
+    <div class="mc"><h3>Old tutorials use v3 names</h3><p>Several utilities were renamed in v4. If a shadow or ring looks different from a tutorial, this is why.</p>
+      <code class="bad">shadow → shadow-sm</code><code class="bad">rounded → rounded-sm</code><code class="bad">ring → ring-3</code><code class="good">outline-none → outline-hidden</code></div>
+  </div>
+  <div class="note"><b>Also new in v4:</b> there is no <code class="k">tailwind.config.js</code> by default (use <code class="k">@theme</code> in CSS), and borders default to the text color. Quick fix for a stray utility: add <code class="k">!</code> at the end, like <code class="k">bg-red-500!</code>, to force it.</div>
+</section>
+
+<!-- 15 -->
+<section class="sec" id="cheat">
+  <h2 class="sh"><span class="num">15</span>Cheat sheet</h2>
+  <div class="twrap"><table class="tbl"><thead><tr><th>Topic</th><th>Classes</th><th>What they do</th></tr></thead><tbody>
+    <tr><td>Display</td><td><code class="k">flex</code> <code class="k">grid</code> <code class="k">block</code> <code class="k">hidden</code></td><td>How children lay out, or hide it</td></tr>
+    <tr><td>Spacing</td><td><code class="k">p-4</code> <code class="k">px-2</code> <code class="k">mt-6</code> <code class="k">mx-auto</code> <code class="k">gap-4</code> <code class="k">space-y-2</code></td><td>Padding, margin, gaps (number × 4px)</td></tr>
+    <tr><td>Size</td><td><code class="k">w-full</code> <code class="k">w-1/2</code> <code class="k">max-w-md</code> <code class="k">h-screen</code> <code class="k">size-10</code></td><td>Width, height, limits</td></tr>
+    <tr><td>Flex</td><td><code class="k">flex-col</code> <code class="k">justify-between</code> <code class="k">items-center</code> <code class="k">grow</code> <code class="k">flex-wrap</code></td><td>Direction, alignment, growth</td></tr>
+    <tr><td>Grid</td><td><code class="k">grid-cols-3</code> <code class="k">col-span-2</code> <code class="k">place-items-center</code></td><td>Columns and spanning</td></tr>
+    <tr><td>Text</td><td><code class="k">text-lg</code> <code class="k">font-bold</code> <code class="k">leading-tight</code> <code class="k">tracking-wide</code> <code class="k">text-center</code> <code class="k">uppercase</code></td><td>Size, weight, spacing, alignment</td></tr>
+    <tr><td>Color</td><td><code class="k">bg-sky-500</code> <code class="k">text-white</code> <code class="k">border-slate-200</code> <code class="k">bg-sky-500/50</code></td><td>Background, text, border, opacity</td></tr>
+    <tr><td>Borders</td><td><code class="k">border</code> <code class="k">border-2</code> <code class="k">rounded-lg</code> <code class="k">rounded-full</code> <code class="k">ring-3</code> <code class="k">divide-y</code></td><td>Lines, corners, outlines</td></tr>
+    <tr><td>Effects</td><td><code class="k">shadow-md</code> <code class="k">opacity-50</code> <code class="k">blur-sm</code></td><td>Depth, see-through, blur</td></tr>
+    <tr><td>Position</td><td><code class="k">relative</code> <code class="k">absolute</code> <code class="k">inset-0</code> <code class="k">top-4</code> <code class="k">z-10</code> <code class="k">sticky</code></td><td>Place things on top of others</td></tr>
+    <tr><td>Motion</td><td><code class="k">transition</code> <code class="k">duration-300</code> <code class="k">ease-out</code> <code class="k">scale-105</code> <code class="k">-translate-y-1</code> <code class="k">animate-spin</code></td><td>Smooth changes and animation</td></tr>
+    <tr><td>Prefixes</td><td><code class="k">hover:</code> <code class="k">focus:</code> <code class="k">active:</code> <code class="k">disabled:</code> <code class="k">dark:</code> <code class="k">md:</code> <code class="k">group-hover:</code> <code class="k">peer-checked:</code></td><td>Only apply in that situation</td></tr>
+    <tr><td>One-offs</td><td><code class="k">w-[300px]</code> <code class="k">bg-[#0b7285]</code> <code class="k">top-[13px]</code></td><td>Any value in square brackets</td></tr>
+  </tbody></table></div>
+</section>
+
+<footer class="foot">
+  <p style="margin:0">Written for Tailwind CSS v4 (4.x) using the official docs, checked December 2026. Previews run on the Tailwind Play CDN.</p>
+  <ul>
+    <li><a href="https://tailwindcss.com/docs/styling-with-utility-classes">Styling with utility classes</a></li>
+    <li><a href="https://tailwindcss.com/docs/responsive-design">Responsive design</a></li>
+    <li><a href="https://tailwindcss.com/docs/theme">Theme variables</a></li>
+    <li><a href="https://tailwindcss.com/docs/upgrade-guide">Upgrade guide (v3 to v4)</a></li>
+    <li><a href="https://tailwindcss.com/docs/installation/play-cdn">Play CDN</a></li>
+  </ul>
+</footer>
+
+</main>
+
+<!-- every class the labs can switch on, so none are missed -->
+<div id="safelist" class="hidden" aria-hidden="true"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const split=s=>String(s||'').split(/\s+/).filter(Boolean);
+/* classes that are valid but make no CSS of their own */
+const KEEP=/^(group|peer|dark|group\/.+|peer\/.+)$/;
+
+/* ---- read the CSS Tailwind actually generated for a class ---- */
+function pretty(t){let out='',ind=0;t=t.replace(/\s+/g,' ');const pad=()=>'  '.repeat(ind);
+  for(const ch of t){if(ch==='{'){out=out.trimEnd()+' {\n';ind++;out+=pad();}else if(ch===';'){out+=';\n'+pad();}else if(ch==='}'){ind=Math.max(0,ind-1);out=out.trimEnd()+'\n'+pad()+'}\n'+pad();}else out+=ch;}
+  return out.trim().replace(/\n\s*\n/g,'\n');}
+function genRules(token){
+  const e='.'+CSS.escape(token),hits=[];
+  const ok=sel=>sel.split(',').some(x=>{x=x.trim();if(!x.startsWith(e))return false;const n=x[e.length];return n===undefined||/[\s:>~+.\[\)]/.test(n);});
+  const walk=(rules,ctx)=>{for(const r of rules){
+    if(r.selectorText!==undefined){if(ok(r.selectorText))hits.push([ctx,r]);}
+    else if(r.cssRules&&!(typeof CSSLayerBlockRule!=='undefined'&&r instanceof CSSLayerBlockRule)&&!(typeof CSSKeyframesRule!=='undefined'&&r instanceof CSSKeyframesRule)){const t=r.cssText;walk(r.cssRules,ctx.concat(t.slice(0,t.indexOf('{')).trim()));}
+    else if(r.cssRules&&typeof CSSLayerBlockRule!=='undefined'&&r instanceof CSSLayerBlockRule){walk(r.cssRules,ctx);}
+  }};
+  const sheets=[...document.styleSheets,...(document.adoptedStyleSheets||[])];
+  sheets.forEach(ss=>{try{walk(ss.cssRules,[]);}catch(_){}});
+  return hits;
+}
+function genCss(token){
+  const hits=genRules(token);
+  if(!hits.length)return null;
+  return hits.map(([ctx,r])=>pretty(ctx.reduceRight((acc,c)=>c+' { '+acc+' }',r.cssText))).join('\n');
+}
+/* ---- which classes fight each other? same variant prefix + same CSS properties ---- */
+function variantPrefix(t){let d=0,last=-1;for(let i=0;i<t.length;i++){const c=t[i];if(c==='['||c==='(')d++;else if(c===']'||c===')')d--;else if(c===':'&&d===0)last=i;}return t.slice(0,last+1);}
+const propCache=new Map();
+function propsOf(token){
+  if(propCache.has(token))return propCache.get(token);
+  const hits=genRules(token);if(!hits.length)return null;
+  const plain=new Set(),custom=new Set();
+  const grab=r=>{if(r.style)for(const p of r.style)(p.startsWith('--')?custom:plain).add(p);if(r.cssRules)[...r.cssRules].forEach(grab);};
+  hits.forEach(([ctx,r])=>grab(r));
+  /* shadow, ring, scale etc. combine through --tw-* variables: compare those, not the shared output property */
+  const set=custom.size?custom:plain;propCache.set(token,set);return set;
+}
+function conflicts(a,b){
+  if(a===b||variantPrefix(a)!==variantPrefix(b))return false;
+  const x=propsOf(a),y=propsOf(b);if(!x||!y)return false;
+  for(const p of x)if(y.has(p))return true;return false;
+}
+/* put new classes into a list: a class that sets the same thing is swapped out in place, otherwise it is added at the end */
+function swapIn(list,ts,extra){
+  const pending=ts.filter(t=>!list.includes(t)),out=[];
+  list.forEach(e=>{
+    const clash=!ts.includes(e)&&(ts.some(t=>conflicts(e,t))||(extra&&extra(e)));
+    if(clash){if(pending.length)out.push(pending.shift());}else out.push(e);
+  });
+  return out.concat(pending);
+}
+/* Tailwind builds CSS a moment after the DOM changes, so look a few times */
+function track(owner,tokens,cb){
+  const id=owner.id=(owner.id||0)+1;let n=0;
+  (function tick(){if(owner.id!==id)return;const res={};let miss=0;
+    tokens.forEach(t=>{res[t]=KEEP.test(t)?'':genCss(t);if(res[t]===null)miss++;});
+    n++;const done=!miss||n>=7;cb(res,done);if(!done)setTimeout(tick,150);})();
+}
+function genItems(tokens,res,done){
+  return tokens.map(t=>{const r=res[t];
+    const body=r===null?(done?'<span class="warn">No CSS generated. Check the spelling: Tailwind does not know this class.</span>':'<span class="dim">…</span>')
+      :(r===''?'<span class="dim">A marker class. It makes no CSS itself; other classes look for it.</span>':`<span>${esc(r)}</span>`);
+    return `<li><b>${esc(t)}</b>${body}</li>`;}).join('');
+}
+/* ---- editable class box: transparent textarea over a colored mirror ---- */
+function makeEditor(host,{label,base,value,onInput}){
+  host.className='edw';
+  host.innerHTML=`<span class="cl-t">${label}</span><div class="ed-box"><div class="ed-bd" aria-hidden="true"></div><textarea class="ed-ta" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Classes for ${esc(label.replace(/<[^>]*>/g,''))}"></textarea></div>`;
+  const ta=$('textarea',host),bd=$('.ed-bd',host),baseSet=new Set(base);let bad=new Set();
+  const paint=()=>{bd.innerHTML=ta.value.split(/(\s+)/).map(p=>/^\s*$/.test(p)?esc(p):(baseSet.has(p)?`<span class="dim">${esc(p)}</span>`:`<mark${bad.has(p)?' class="bad" title="Tailwind made no CSS for this class"':''}>${esc(p)}</mark>`)).join('')+'\u200b';};
+  ta.addEventListener('input',()=>{paint();onInput(ta.value);});
+  ta.value=value;paint();
+  return{set(v){if(ta.value!==v)ta.value=v;paint();},setBad(x){bad=x;paint();}};
+}
+
+/* ---------- lab definitions ---------- */
+const SH={ 'shadow-sm':'box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+ 'shadow-md':'box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+ 'shadow-lg':'box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+ 'shadow-xl':'box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)'};
+const sh=(...n)=>n.map(c=>[c,SH[c]]);
+const corners=(...p)=>p.map(([c,v])=>[c,'border-radius: '+v]);
+
+const LABS={
+first:{title:'Button',
+ html:'<button type="button" data-t="main">Save changes</button>',
+ targets:{main:{tag:'button',label:'button',base:''}},
+ groups:[
+  {name:'Background',hint:'bg-{color}-{shade}',def:0,opts:[['bg-sky-500','background-color: var(--color-sky-500)'],['bg-emerald-600','background-color: var(--color-emerald-600)'],['bg-rose-500','background-color: var(--color-rose-500)'],['bg-slate-800','background-color: var(--color-slate-800)']]},
+  {name:'Text color',def:0,opts:[['text-white','color: var(--color-white)'],['text-slate-900','color: var(--color-slate-900)']]},
+  {name:'Padding',hint:'px = sides, py = top/bottom',def:0,opts:[['px-4 py-2','padding-inline: 1rem; padding-block: 0.5rem'],['px-6 py-3','padding-inline: 1.5rem; padding-block: 0.75rem'],['px-8 py-4','padding-inline: 2rem; padding-block: 1rem']]},
+  {name:'Font',def:0,opts:[['text-sm font-semibold','font-size: 0.875rem; font-weight: 600'],['text-base font-medium','font-size: 1rem; font-weight: 500'],['text-lg font-bold','font-size: 1.125rem; font-weight: 700']]},
+  {name:'Corners',def:0,opts:corners(['rounded-md','0.375rem'],['rounded-lg','0.5rem'],['rounded-full','calc(infinity * 1px)'])},
+  {name:'Shadow',def:1,opts:sh('shadow-sm','shadow-md','shadow-lg')},
+  {name:'Hover effect',hint:'hover or tap the button',def:0,opts:[['hover:brightness-110','&:hover { filter: brightness(110%) }'],['hover:scale-105','&:hover { scale: 105% }']]},
+  {name:'Smooth',def:0,opts:[['transition','transition-property: color, background-color, box-shadow, transform, filter, …; duration: 150ms']]}
+ ]},
+spacing:{title:'Spacing',
+ html:'<div data-t="main"><div data-t="a">First box</div><div data-t="b">Second box</div></div>',
+ targets:{main:{tag:'div',label:'container (dashed amber)',base:'flex flex-col w-full max-w-xs bg-amber-100 border-2 border-dashed border-amber-500 text-sm'},a:{tag:'div',label:'first box',base:'bg-sky-500 text-white px-3 py-2 rounded'},b:{tag:'div',label:'second box',base:'bg-sky-500 text-white px-3 py-2 rounded'}},
+ groups:[
+  {name:'Padding',hint:'inside the container',into:'main',def:2,opts:[['p-0','padding: 0'],['p-2','padding: 0.5rem (8px)'],['p-4','padding: 1rem (16px)'],['p-8','padding: 2rem (32px)']]},
+  {name:'Gap',hint:'between the boxes',into:'main',def:1,opts:[['gap-0','gap: 0'],['gap-2','gap: 0.5rem'],['gap-4','gap: 1rem'],['gap-8','gap: 2rem']]},
+  {name:'Margin on first box',into:'a',opts:[['m-2','margin: 0.5rem'],['m-4','margin: 1rem'],['mx-8','margin-inline: 2rem'],['mt-6','margin-top: 1.5rem']]},
+  {name:'Width of first box',into:'a',opts:[['w-1/2','width: 50%'],['w-3/4','width: 75%'],['w-full','width: 100%']]}
+ ]},
+type:{title:'Text',
+ html:'<p data-t="main">Utility classes are small, single-purpose building blocks that you combine right in your markup.</p>',
+ targets:{main:{tag:'p',label:'paragraph',base:'max-w-xs text-slate-800'}},
+ groups:[
+  {name:'Size',def:1,opts:[['text-sm','font-size: 0.875rem; line-height: 1.25rem'],['text-base','font-size: 1rem; line-height: 1.5rem'],['text-xl','font-size: 1.25rem; line-height: 1.75rem'],['text-3xl','font-size: 1.875rem; line-height: 2.25rem']]},
+  {name:'Weight',opts:[['font-normal','font-weight: 400'],['font-medium','font-weight: 500'],['font-bold','font-weight: 700'],['font-extrabold','font-weight: 800']]},
+  {name:'Line height',opts:[['leading-tight','line-height: 1.25'],['leading-normal','line-height: 1.5'],['leading-loose','line-height: 2']]},
+  {name:'Letter spacing',opts:[['tracking-tight','letter-spacing: -0.025em'],['tracking-normal','letter-spacing: 0em'],['tracking-widest','letter-spacing: 0.1em']]},
+  {name:'Align',opts:[['text-left','text-align: left'],['text-center','text-align: center'],['text-right','text-align: right']]},
+  {name:'Family',opts:[['font-sans','font-family: ui-sans-serif, system-ui, sans-serif'],['font-serif','font-family: ui-serif, Georgia, serif'],['font-mono','font-family: ui-monospace, monospace']]},
+  {name:'Style',multi:true,def:[],opts:[['italic','font-style: italic'],['underline','text-decoration-line: underline'],['uppercase','text-transform: uppercase'],['truncate','overflow: hidden; text-overflow: ellipsis; white-space: nowrap']]}
+ ]},
+border:{title:'Card',
+ html:'<div data-t="main">A card</div>',
+ targets:{main:{tag:'div',label:'card',base:'bg-white w-48 h-28 p-4 text-sm text-slate-700'}},
+ groups:[
+  {name:'Border width',def:1,opts:[['border','border-width: 1px'],['border-2','border-width: 2px'],['border-4','border-width: 4px'],['border-l-4','border-left-width: 4px']]},
+  {name:'Border color',def:1,opts:[['border-slate-300','border-color: var(--color-slate-300)'],['border-sky-500','border-color: var(--color-sky-500)'],['border-rose-500','border-color: var(--color-rose-500)']]},
+  {name:'Border style',opts:[['border-dashed','border-style: dashed'],['border-dotted','border-style: dotted']]},
+  {name:'Corners',def:1,opts:corners(['rounded-none','0'],['rounded-lg','0.5rem'],['rounded-2xl','1rem'],['rounded-full','calc(infinity * 1px)'])},
+  {name:'Shadow',def:1,opts:sh('shadow-sm','shadow-md','shadow-xl')},
+  {name:'Ring',hint:'outline that adds no size',opts:[['ring-1 ring-slate-300','box-shadow: 0 0 0 1px var(--color-slate-300)'],['ring-3 ring-sky-300','box-shadow: 0 0 0 3px var(--color-sky-300)']]}
+ ]},
+flex:{title:'Flex row',
+ html:'<div data-t="main"><div data-t="i1">1</div><div data-t="i2">2</div><div data-t="i3">3</div></div>',
+ targets:{main:{tag:'div',label:'container',base:'flex bg-slate-100 border border-slate-300 rounded-lg p-3 w-full h-56'},i1:{tag:'div',label:'item 1',base:'bg-sky-500 text-white font-bold rounded px-4 py-2'},i2:{tag:'div',label:'item 2',base:'bg-emerald-500 text-white font-bold rounded px-6 py-4'},i3:{tag:'div',label:'item 3',base:'bg-rose-500 text-white font-bold rounded px-3 py-6'}},
+ groups:[
+  {name:'Direction',def:0,opts:[['flex-row','flex-direction: row'],['flex-col','flex-direction: column']]},
+  {name:'Main axis',hint:'justify-*',opts:[['justify-start','justify-content: flex-start'],['justify-center','justify-content: center'],['justify-end','justify-content: flex-end'],['justify-between','justify-content: space-between'],['justify-around','justify-content: space-around']]},
+  {name:'Cross axis',hint:'items-*',opts:[['items-start','align-items: flex-start'],['items-center','align-items: center'],['items-end','align-items: flex-end'],['items-stretch','align-items: stretch']]},
+  {name:'Gap',opts:[['gap-0','gap: 0'],['gap-2','gap: 0.5rem'],['gap-6','gap: 1.5rem']]},
+  {name:'Item 2',into:'i2',opts:[['grow','flex-grow: 1 (takes the leftover space)']]}
+ ]},
+grid:{title:'Grid',
+ html:'<div data-t="main"><div data-t="a">1</div><div data-t="o">2</div><div data-t="o">3</div><div data-t="o">4</div><div data-t="o">5</div><div data-t="o">6</div></div>',
+ targets:{main:{tag:'div',label:'container',base:'grid bg-slate-100 border border-slate-300 rounded-lg p-3 w-full'},a:{tag:'div',label:'item 1',base:'bg-violet-500 text-white font-bold rounded p-3 text-center'},o:{tag:'div',label:'other items',base:'bg-sky-500 text-white font-bold rounded p-3 text-center'}},
+ groups:[
+  {name:'Columns',def:2,opts:[['grid-cols-1','grid-template-columns: repeat(1, minmax(0, 1fr))'],['grid-cols-2','grid-template-columns: repeat(2, minmax(0, 1fr))'],['grid-cols-3','grid-template-columns: repeat(3, minmax(0, 1fr))'],['grid-cols-4','grid-template-columns: repeat(4, minmax(0, 1fr))']]},
+  {name:'Gap',def:1,opts:[['gap-1','gap: 0.25rem'],['gap-2','gap: 0.5rem'],['gap-4','gap: 1rem']]},
+  {name:'Item 1 spans',into:'a',opts:[['col-span-2','grid-column: span 2 / span 2'],['row-span-2','grid-row: span 2 / span 2']]},
+  {name:'Align items',opts:[['items-start','align-items: flex-start'],['items-center','align-items: center']]}
+ ]},
+motion:{title:'Square',
+ html:'<div data-t="main">Hover me</div>',
+ targets:{main:{tag:'div',label:'square',base:'size-24 grid place-items-center text-white text-sm font-semibold bg-sky-500 rounded-xl select-none cursor-pointer'}},
+ groups:[
+  {name:'Transition',def:0,opts:[['transition','transition-property: color, background-color, border-radius, opacity, transform, …; duration: 150ms'],['transition-none','transition-property: none']]},
+  {name:'Duration',def:1,opts:[['duration-75','transition-duration: 75ms'],['duration-300','transition-duration: 300ms'],['duration-700','transition-duration: 700ms'],['duration-1000','transition-duration: 1000ms']]},
+  {name:'Easing',opts:[['ease-linear','transition-timing-function: linear'],['ease-in','transition-timing-function: cubic-bezier(0.4, 0, 1, 1)'],['ease-out','transition-timing-function: cubic-bezier(0, 0, 0.2, 1)'],['ease-in-out','transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)']]},
+  {name:'On hover: move',def:0,opts:[['hover:scale-125','&:hover { scale: 125% }'],['hover:rotate-12','&:hover { rotate: 12deg }'],['hover:-translate-y-3','&:hover { translate: 0 -0.75rem }'],['hover:translate-x-6','&:hover { translate: 1.5rem 0 }']]},
+  {name:'On hover: look',def:0,opts:[['hover:bg-rose-500','&:hover { background-color: var(--color-rose-500) }'],['hover:bg-emerald-500','&:hover { background-color: var(--color-emerald-500) }'],['hover:rounded-full','&:hover { border-radius: calc(infinity * 1px) }']]},
+  {name:'Animation',hint:'runs by itself',opts:[['animate-spin','animation: spin 1s linear infinite'],['animate-ping','animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite'],['animate-pulse','animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'],['animate-bounce','animation: bounce 1s infinite']]}
+ ]}
+};
+
+/* safelist every lab class so the Play CDN always has them */
+(function(){const all=new Set(['hidden']);Object.values(LABS).forEach(l=>{Object.values(l.targets).forEach(t=>t.base.split(/\s+/).forEach(c=>c&&all.add(c)));l.groups.forEach(g=>g.opts.forEach(o=>o[0].split(/\s+/).forEach(c=>all.add(c))));});$('#safelist').className=[...all].join(' ');})();
+
+/* ---------- lab engine ---------- */
+function mountLab(root,cfg){
+  const keys=Object.keys(cfg.targets),owner={};
+  const baseSet={};keys.forEach(k=>baseSet[k]=new Set(split(cfg.targets[k].base)));
+  const baseOnly=()=>{const o={};keys.forEach(k=>o[k]=split(cfg.targets[k].base));return o;};
+  const defaults=()=>{const o=baseOnly();cfg.groups.forEach(g=>{const list=g.multi?(g.def||[]):(g.def==null||g.def<0?[]:[g.def]);list.forEach(oi=>o[g.into||'main'].push(...split(g.opts[oi][0])));});return o;};
+  let tok=defaults();
+  root.innerHTML=
+   `<div class="stage">${cfg.html}</div>
+    <div class="lab-bar"><span>${cfg.title}</span><span class="sp"></span><button type="button" class="mini" data-act="reset">Reset</button><button type="button" class="mini" data-act="clear">Clear all</button></div>
+    <div class="grps">${cfg.groups.map((g,gi)=>`<div class="grp"><div class="grp-h"><b>${g.name}</b>${g.hint?`<span>${g.hint}</span>`:''}</div><div class="chips">${g.opts.map((o,oi)=>`<button type="button" class="chip" data-g="${gi}" data-o="${oi}" aria-pressed="false" title="${esc(o[1])}">${esc(o[0])}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="out"><div class="codebox"><h4>Classes (edit freely)</h4><div class="eds"></div></div><div class="cssbox"></div></div>`;
+  const ed={};
+  keys.forEach(k=>{const t=cfg.targets[k],host=document.createElement('div');$('.eds',root).appendChild(host);
+    ed[k]=makeEditor(host,{label:`${esc(t.label)} · &lt;${t.tag} class="…"&gt;`,base:split(t.base),value:tok[k].join(' '),onInput:v=>{tok[k]=split(v);render(k);}});});
+  const isOn=(gi,oi)=>{const g=cfg.groups[gi],t=tok[g.into||'main'];return split(g.opts[oi][0]).every(x=>t.includes(x));};
+  function render(skip){
+    keys.forEach(k=>{$$(`[data-t="${k}"]`,root).forEach(el=>{el.className=tok[k].join(' ');});if(k!==skip)ed[k].set(tok[k].join(' '));});
+    $$('.chip',root).forEach(b=>b.setAttribute('aria-pressed',isOn(+b.dataset.g,+b.dataset.o)));
+    const rows=[],used=new Set();
+    cfg.groups.forEach((g,gi)=>g.opts.forEach((o,oi)=>{if(isOn(gi,oi)){rows.push(o);split(o[0]).forEach(t=>used.add((g.into||'main')+'|'+t));}}));
+    const extras=[];keys.forEach(k=>tok[k].forEach(t=>{if(!baseSet[k].has(t)&&!used.has(k+'|'+t)&&!extras.includes(t))extras.push(t);}));
+    const box=$('.cssbox',root),cur=rows.map(o=>`<li><b>${esc(o[0])}</b><span>${esc(o[1])}</span></li>`).join('');
+    track(owner,extras,(res,done)=>{
+      box.innerHTML='<h4>CSS these classes make</h4>'+((cur||extras.length)?'<ul>'+cur+genItems(extras,res,done)+'</ul>':'<span class="dim">No classes switched on. The element only has the browser defaults.</span>');
+      keys.forEach(k=>ed[k].setBad(new Set(done?tok[k].filter(t=>extras.includes(t)&&res[t]===null):[])));
+    });
+  }
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||!root.contains(b))return;
+    if(b.dataset.act==='reset'){tok=defaults();render();return;}
+    if(b.dataset.act==='clear'){tok=baseOnly();render();return;}
+    if(b.dataset.g==null)return;
+    const gi=+b.dataset.g,oi=+b.dataset.o,g=cfg.groups[gi],k=g.into||'main',ts=split(g.opts[oi][0]);
+    if(isOn(gi,oi)){tok[k]=tok[k].filter(t=>!ts.includes(t)||baseSet[k].has(t));}
+    else{
+      const others=new Set();
+      if(!g.multi)g.opts.forEach((o,j)=>{if(j!==oi)split(o[0]).forEach(t=>others.add(t));});
+      tok[k]=swapIn(tok[k],ts,e=>others.has(e)&&!baseSet[k].has(e));
+    }
+    render();
+  });
+  render();
+}
+$$('[data-lab]').forEach(el=>mountLab(el,LABS[el.dataset.lab]));
+
+/* ---------- color explorer ---------- */
+(function(){
+  const HUES=['slate','red','amber','emerald','sky','violet','pink'],SHADES=[50,100,200,300,400,500,600,700,800,900,950],OPS=[100,75,50,25];
+  const BASE='h-24 rounded-xl grid place-items-center font-mono text-sm font-semibold',BG=/^bg-([a-z]+)-(\d+)(?:\/(\d+))?$/;
+  let hue='sky',shade=500,op=100,owner={};
+  const bgTok=()=>`bg-${hue}-${shade}${op<100?'/'+op:''}`,txTok=()=>shade>=500?'text-white':'text-slate-900';
+  let tokens=split(`${BASE} ${bgTok()} ${txTok()}`);
+  const mk=(id,list,set,fmt)=>{$(id).innerHTML=list.map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="false">${fmt?fmt(v):v}</button>`).join('');
+    $(id).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;set(isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v);rebuild();draw(false);});};
+  mk('#cHue',HUES,v=>hue=v);mk('#cShade',SHADES,v=>shade=v);mk('#cOp',OPS,v=>op=v,v=>v+'%');
+  const ed=makeEditor($('#cEd'),{label:'swatch · &lt;div class="…"&gt;',base:split(BASE),value:tokens.join(' '),onInput:v=>{tokens=split(v);const m=tokens.map(t=>t.match(BG)).find(Boolean);if(m){hue=m[1];shade=+m[2];op=m[3]?+m[3]:100;}draw(true);}});
+  function rebuild(){tokens=swapIn(tokens,[bgTok()],e=>BG.test(e)).map(t=>/^text-(white|slate-900)$/.test(t)?txTok():t);}
+  function draw(typed){
+    const sw=$('#cSwatch'),name=`${hue}-${shade}`;
+    sw.className=tokens.join(' ');sw.textContent=tokens.find(t=>BG.test(t))||'';
+    $('#cRamp').innerHTML=SHADES.map(s=>`<div class="h-8 flex-1 rounded-sm bg-${hue}-${s} ${s===shade?'ring-2 ring-offset-2 ring-slate-900':''}" title="${hue}-${s}"></div>`).join('');
+    $('#cUse').innerHTML=[
+      [`bg-${name}`,`<div class="h-14 rounded-lg bg-${name}"></div>`],
+      [`text-${name}`,`<div class="h-14 grid place-items-center rounded-lg bg-white text-3xl font-bold text-${name}">Aa</div>`],
+      [`border-${name}`,`<div class="h-14 rounded-lg bg-white border-4 border-${name}"></div>`],
+      [`ring-${name}`,`<div class="h-14 rounded-lg bg-white ring-4 ring-${name} m-1"></div>`]
+    ].map(([n,h])=>`<div>${h}<div class="mt-1 text-center font-mono text-[11px] text-slate-600">${n}</div></div>`).join('');
+    $$('#cHue .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===hue));
+    $$('#cShade .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===shade));
+    $$('#cOp .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===op));
+    if(!typed)ed.set(tokens.join(' '));
+    const base=new Set(split(BASE)),extras=[...new Set(tokens.filter(t=>!base.has(t)))];
+    track(owner,extras,(res,done)=>{
+      $('#cCss').innerHTML='<h4>CSS these classes make</h4><ul>'+genItems(extras,res,done)+'</ul>';
+      ed.setBad(new Set(done?extras.filter(t=>res[t]===null):[]));
+    });
+  }
+  draw(false);
+})();
+
+/* ---------- responsive demos ---------- */
+(function(){
+  const vw=$('#vw');const u=()=>{vw.textContent=window.innerWidth+'px';};u();addEventListener('resize',u);
+  const f=$('#cqFrame'),r=$('#cqW'),rd=$('#cqR'),code=$('#cqCode');
+  function cq(){const w=+r.value;f.style.width=w+'px';rd.textContent=w+'px';
+    const bp=[['@sm',384],['@md',448],['@lg',512]];
+    code.innerHTML='<h4>Box width '+w+'px</h4>'+bp.map(([n,v])=>`${n}: ${v}px  ${w>=v?'<mark>active</mark>':'<span class="dim">off</span>'}`).join('\n');}
+  r.addEventListener('input',cq);cq();
+})();
+
+/* ---------- states ---------- */
+$('#disChk').addEventListener('change',e=>{$('#disBtn').disabled=e.target.checked;});
+$('#darkBtn').addEventListener('click',()=>{$('#darkDemo').classList.toggle('dark');});
+$$('.tile').forEach(tile=>{
+  const list=$('.ed-list',tile),groups={};
+  $$('[data-ed]',tile).forEach(el=>{(groups[el.dataset.ed]=groups[el.dataset.ed]||[]).push(el);});
+  Object.entries(groups).forEach(([label,els])=>{
+    const host=document.createElement('div');list.appendChild(host);
+    const owner={},base=split(els[0].className).filter(c=>c!=='dark');let e;
+    e=makeEditor(host,{label:esc(label),base,value:base.join(' '),onInput:v=>{
+      els.forEach(el=>{const d=el.classList.contains('dark');el.className=v+(d?' dark':'');});
+      const ex=split(v).filter(t=>!base.includes(t)&&!KEEP.test(t));
+      track(owner,ex,(res,done)=>{if(done)e.setBad(new Set(ex.filter(t=>res[t]===null)));});
+    }});
+  });
+});
+
+/* ---------- arbitrary values ---------- */
+(function(){
+  const box=$('#arbBox'),w=$('#aW'),r=$('#aR'),c=$('#aC');
+  function u(){
+    const cls=`h-20 grid place-items-center text-white text-sm font-semibold w-[${w.value}px] rounded-[${r.value}px] bg-[${c.value}]`;
+    box.className=cls;box.textContent='one-off values';
+    $('#aWr').textContent=w.value+'px';$('#aRr').textContent=r.value+'px';$('#aCr').textContent=c.value;
+    $('#arbCode').innerHTML=`<h4>HTML</h4>&lt;div class="<span class="dim">h-20 grid place-items-center …</span> <mark>w-[${w.value}px] rounded-[${r.value}px] bg-[${c.value}]</mark>"&gt;`;
+  }
+  [w,r,c].forEach(i=>i.addEventListener('input',u));u();
+})();
+
+/* ---------- playground ---------- */
+(function(){
+  const DEF='rounded-xl bg-brand-500 p-6 text-center text-lg font-semibold text-white shadow-lg';
+  const box=$('#pgBox'),ta=$('#pgText');
+  const QUICK=['rounded-full','shadow-xl','p-10','text-3xl','font-bold','uppercase','tracking-widest','bg-rose-500','rotate-3','opacity-60','ring-4','hover:scale-110','transition','border-4','italic','blur-sm'];
+  $('#safelist').className+=' '+QUICK.join(' ');
+  const CH=[['Make a circle','size-32 grid place-items-center rounded-full bg-sky-500 text-white font-bold'],['Pill button','rounded-full bg-emerald-600 px-8 py-3 text-white font-semibold shadow-md hover:bg-emerald-700 transition'],['Big headline','text-5xl font-extrabold tracking-tight text-slate-900']];
+  const owner={};
+  const apply=()=>{box.className=ta.value;const toks=[...new Set(split(ta.value))];
+    track(owner,toks,(res,done)=>{$('#pgCss').innerHTML='<h4>CSS these classes make</h4>'+(toks.length?'<ul>'+genItems(toks,res,done)+'</ul>':'<span class="dim">Type some classes above.</span>');});};
+  const has=c=>ta.value.split(/\s+/).includes(c);
+  function chips(){$('#pgQuick').innerHTML='<span class="cap" style="margin:4px 8px 0 0">Toggle:</span>'+QUICK.map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${has(c)}">${c}</button>`).join('');}
+  $('#pgQuick').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;const list=split(ta.value);ta.value=(list.includes(c)?list.filter(x=>x!==c):swapIn(list,[c])).join(' ');apply();chips();});
+  $('#pgChallenges').innerHTML='<span class="cap" style="margin:4px 8px 0 0">Challenges:</span>'+CH.map((x,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="false">${x[0]}</button>`).join('');
+  $('#pgChallenges').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;ta.value=CH[+b.dataset.i][1];apply();chips();});
+  ta.addEventListener('input',()=>{apply();chips();});
+  $('#pgReset').addEventListener('click',()=>{ta.value=DEF;apply();chips();});
+  $('#pgCopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(ta.value);b.textContent='Copied';}catch(_){ta.select();b.textContent='Press Ctrl+C';}setTimeout(()=>b.textContent='Copy classes',1500);});
+  ta.value=DEF;apply();chips();
+})();
+
+/* ---------- tabs, copy buttons, nav highlight ---------- */
+$$('.tb').forEach(t=>t.addEventListener('click',()=>{
+  $$('.tb').forEach(x=>x.setAttribute('aria-selected',x===t));
+  $$('.tp').forEach(p=>p.hidden=p.id!==t.getAttribute('aria-controls'));
+}));
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  const txt=$('code',b.parentElement).innerText;
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied';}catch(_){const r=document.createRange();r.selectNodeContents($('code',b.parentElement));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C';}
+  setTimeout(()=>b.textContent='Copy',1500);
+});
+(function(){
+  const links=new Map($$('#nav a').map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=links.get(en.target.id);if(a){a.classList.add('on');const nv=$('#nav');nv.scrollTo({left:Math.max(0,a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2),behavior:'smooth'});}}});},{rootMargin:'-20% 0px -70% 0px'});
+  $$('.sec').forEach(s=>io.observe(s));
+})();
+</script>
+</body>
+</html>
